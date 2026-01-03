@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CheckMySmile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #4FC3F7;
+            margin-top: 20px;
+        }
+        .container {
+            width: 80%;
+            max-width: 800px;
+            background: #fff;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .upload-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #4FC3F7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #42a5f5;
+        }
+        .prediction {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e88e5;
+            margin: 15px 0;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .stats {
+            margin-top: 20px;
+        }
+        .stat-bar {
+            background: #e0f7fa;
+            height: 25px;
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .bar {
+            height: 100%;
+            width: 0;
+            background-color: #4FC3F7;
+            text-align: right;
+            padding-right: 5px;
+            color: white;
+            font-weight: bold;
+            line-height: 25px;
+            transition: width 1.5s ease-in-out;
+        }
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .example {
+            margin: 10px;
+            text-align: center;
+        }
+        .example img {
+            max-width: 100px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        #spinner {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CheckMySmile 😁</h1>
+    <div class="container">
+        <div class="upload-section">
+            <form id="smileForm" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <br>
+                <button type="submit">Check Smile</button>
+            </form>
+            <div id="spinner">
+                <img src="{{ url_for('static', filename='spinner.gif') }}" alt="Loading...">
+            </div>
+        </div>
+
+        {% if prediction %}
+        <div class="prediction" id="predictionText">Prediction: {{ prediction }}</div>
+        {% endif %}
+
+        <div class="stats">
+            <h3>Training Stats</h3>
+            <div class="stat-bar">
+                <div class="bar" id="train-acc-bar">{{ stats.train_acc }}%</div>
+            </div>
+            <div class="stat-bar">
+                <div class="bar" id="val-acc-bar">{{ stats.val_acc }}%</div>
+            </div>
+            <div class="stat-bar">
+                <div class="bar" id="loss-bar">{{ stats.loss }}%</div>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h3>Reference Images</h3>
+            {% for label, img_list in reference_images.items() %}
+            <div class="example">
+                <p>{{ label }}</p>
+                <img src="{{ url_for('static', filename=img_list[0]) }}" alt="{{ label }}">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Animate the bars on page load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.bar').forEach(bar => {
+                let value = bar.innerText.replace('%','');
+                bar.style.width = value + '%';
+            });
+        });
+
+        // Spinner + delayed prediction reveal
+        const form = document.getElementById('smileForm');
+        form.addEventListener('submit', function(e){
+            const predictionDiv = document.getElementById('predictionText');
+            const spinner = document.getElementById('spinner');
+
+            // Hide prediction immediately
+            if(predictionDiv) predictionDiv.style.opacity = 0;
+
+            // Show spinner
+            spinner.style.display = 'block';
+
+            // Let spinner spin for 2 seconds before submitting form
+            e.preventDefault();  // stop default immediate submit
+            setTimeout(() => {
+                form.submit();  // now submit form after delay
+            }, 2000); // 2000ms = 2 seconds
+        });
+
+        // Fade in prediction after page reload
+        window.addEventListener('load', () => {
+            const predictionDiv = document.getElementById('predictionText');
+            if(predictionDiv) {
+                setTimeout(() => {
+                    predictionDiv.style.opacity = 1;
+                }, 500); // fade in after half second
+            }
+        });
+    </script>
+</body>
+</html>

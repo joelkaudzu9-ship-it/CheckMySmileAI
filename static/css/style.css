@@ -1,0 +1,43 @@
+body {
+    background-color: #E0F7FA;
+    font-family: Arial, sans-serif;
+    color: #0277BD;
+    text-align: center;
+    padding: 50px;
+}
+
+.container {
+    background-color: #B3E5FC;
+    padding: 30px;
+    border-radius: 15px;
+    display: inline-block;
+}
+
+h1 {
+    color: #01579B;
+}
+
+input[type="file"] {
+    margin: 20px 0;
+}
+
+button {
+    background-color: #03A9F4;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0288D1;
+}
+
+.result, .stats {
+    margin-top: 30px;
+    background-color: #B3E5FC;
+    padding: 20px;
+    border-radius: 10px;
+}
